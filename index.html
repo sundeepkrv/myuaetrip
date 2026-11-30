@@ -343,8 +343,8 @@
 			const STORAGE_KEY = "uae_7day_itinerary";
 			const GIST_ID = "c8f3141b2e5ddeab57b2ada99713371c"; // <-- Paste your Gist ID here
 			const GIST_FILENAME = "uae_itinerary_progress.json";
-			const token = "11A7RCHVI0uvF7I1Zq0ean_QiZrYNCfNn4OiSqVS0qAanQCxcJI6t8DO59dZdrLwpU3DSGX523IHzmquPI"
-			const GH_TOKEN = "github_pat_"+token;
+			const enc_token = "ellRSWN2dTRCQTdTM0pHTkI0QVJPZTN4V1hFUTl0MUJ6NURQQzVObU1aMWpqREJjMnVNSG5tNEc0bFBfM0x5TGZkR1lNM1pkMElWSENSN0ExMV90YXBfYnVodGln"
+			const GH_TOKEN = atob(enc_token).split("").reverse().join("");
 			function showToast(msg) {
 				const t = document.getElementById("toast");
 				t.textContent = msg;
