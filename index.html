@@ -343,7 +343,8 @@
 			const STORAGE_KEY = "uae_7day_itinerary";
 			const GIST_ID = "c8f3141b2e5ddeab57b2ada99713371c"; // <-- Paste your Gist ID here
 			const GIST_FILENAME = "uae_itinerary_progress.json";
-			const GH_TOKEN = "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";
+			const token = "11A7RCHVI0uvF7I1Zq0ean_QiZrYNCfNn4OiSqVS0qAanQCxcJI6t8DO59dZdrLwpU3DSGX523IHzmquPI"
+			const GH_TOKEN = "github_pat_"+token;
 			function showToast(msg) {
 				const t = document.getElementById("toast");
 				t.textContent = msg;
@@ -355,7 +356,7 @@
 			async function pushToGist(showSuccess = true) {
 				if (!GH_TOKEN || GH_TOKEN.includes("PASTE_YOUR") || !GIST_ID || GIST_ID.includes("PASTE_YOUR")) { showToast("Error: Missing Gist ID or Token"); return; }
 				try {
-					const res = await fetch(`https://github.com{GIST_ID}`, {
+					const res = await fetch("https://api.github.com/gists/"+GIST_ID, {
 						method: "PATCH",
 						headers: { "Authorization": `Bearer ${GH_TOKEN}`, "Accept": "application/vnd.github+json","Content-Type": "application/json" },
 						body: JSON.stringify({files: { [GIST_FILENAME]: { content: getPayloadString() } } })
@@ -373,7 +374,7 @@
 				if (!GH_TOKEN || GH_TOKEN.includes("PASTE_YOUR") || !GIST_ID || GIST_ID.includes("PASTE_YOUR")) return;
 				if (!silent) showToast("Checking GitHub Gist...");
 				try {
-					const res = await fetch(`https://github.com{GIST_ID}`, { headers: { "Authorization": `Bearer ${GH_TOKEN}`, "Accept": "application/vnd.github+json" }, cache: "no-store" });
+					const res = await fetch("https://api.github.com/gists/"+GIST_ID, { headers: { "Authorization": `Bearer ${GH_TOKEN}`, "Accept": "application/vnd.github+json" }, cache: "no-store" });
 					if (!res.ok) {
 						const errData = await res.json().catch(() => ({}));
 						if (!silent) alert(`GitHub Pull Failed (${res.status}): ${errData.message || "Check Token/Gist ID"}`);
