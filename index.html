@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+		<meta name="apple-mobile-web-app-title" content="UAE Trip">
+		<meta name="format-detection" content="telephone=no">
+		<title>UAE Trip</title>
+		<style>
+			:root { --primary: #0f766e; --primary-dark: #115e59; --primary-light: #ccfbf1; --accent: #d97706; --accent-light: #fef3c7; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569; --border: #e2e8f0; --success: #15803d; --success-bg: #dcfce7; --danger: #b91c1c; --danger-bg: #fee2e2; --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); }
+			* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+			html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+			body { font-family: -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.4; padding-bottom: calc(74px + var(--safe-bottom)); }
+			.container { max-width: 760px; margin: 0 auto; padding: 0 8px; }
+			.modal-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+			.modal-badge { background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--text); padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+			/* Sticky Top Header + 2-Row Day Grid */
+			.sticky-nav { position: sticky; top: 0; z-index: 60; background: rgba(255, 255, 255, 0.98); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
+			.sticky-top-bar { background: linear-gradient(135deg, #0f766e 0%, #0f172a 100%); color: #fff; padding: calc(4px + var(--safe-top)) 8px 4px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+			.sticky-spacer { visibility: hidden; }
+			.sticky-brand { grid-column: 2; display: flex; align-items: baseline; justify-content: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; text-align: center; padding: 2px; }
+			.sticky-brand h1 { font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+			.sync-pill-btn { grid-column: 3; justify-self: end; }
+			.sync-pill-btn { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; padding: 2px 7px; font-size: 0.7rem; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+			.tabs-wrap { max-width: 760px; margin: 0 auto; padding: 3px 6px 4px; }
+			.tabs { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; padding: 2px; }
+			.tab-btn { background: #f1f5f9; color: var(--muted); border: 1px solid #e2e8f0; border-radius: 25px; padding: 4px 1px; font-size: 0.69rem; font-weight: 700; white-space: nowrap; text-align: center; min-width: 0; transition: all 0.12s ease; }
+			.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+			.tab-btn.done-day:not(.active) { background: #f0fdf4; border-color: #86efac; color: #166534; }
+			.util-btn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; border-radius: 25px; padding: 4px 1px; font-size: 0.69rem; font-weight: 700; white-space: nowrap; text-align: center; min-width: 0; }
+			/* Compact Day Banner */
+			.day-banner { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 9px; margin: 5px 0; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); }
+			.day-title { font-size: 0.96rem; font-weight: 700; line-height: 1.3; }
+			.day-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+			.day-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+			.day-budget-line { font-size: 0.76rem; font-weight: 600; color: var(--primary-dark); }
+			.map-link { background: var(--primary-light); color: var(--primary-dark); text-decoration: none; padding: 6px 11px; border-radius: 8px; font-weight: 700; font-size: 0.76rem; display: inline-flex; align-items: center; gap: 4px; }
+			/* Compact Stop Cards */
+			.stop-list { display: flex; flex-direction: column; gap: 5px; }
+			.stop-card { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 7px 8px; display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: start; transition: background 0.15s ease, border-color 0.15s ease; }
+			.stop-card.completed { background: #f0fdf4; border-color: #bbf7d0; }
+			.stop-card.completed .stop-name { text-decoration: line-through; color: #166534; }
+			.chk-wrap { display: flex; align-items: center; justify-content: center; padding-top: 1px; }
+			.chk-wrap input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--primary); cursor: pointer; }
+			.stop-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 3px; }
+			.stop-time { font-size: 0.7rem; font-weight: 700; color: var(--primary-dark); background: var(--primary-light); padding: 1px 7px; border-radius: 5px; } .stop-name { font-size: 0.9rem; font-weight: 700; line-height: 1.3; }
+			.stop-desc { font-size: 0.8rem; color: var(--muted); margin-top: 3px; line-height: 1.38; }
+			.stop-footer { margin-top: 4px; padding-top: 4px; border-top: 1px dashed #e2e8f0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+			.est-pill { font-size: 0.75rem; font-weight: 600; color: var(--text); }
+			.est-pill span { color: var(--muted); font-weight: 500; }
+			.actual-row { display: flex; align-items: center; gap: 5px; }
+			.actual-row label { font-size: 0.73rem; color: var(--muted); font-weight: 600; }
+			/* 16px font-size prevents iOS Safari auto-zoom on input focus */
+			.actual-input { width: 82px; padding: 4px 7px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 16px; line-height: 1.2; text-align: right; font-weight: 600; background: #fff; color: var(--text); -webkit-appearance: none; }
+			.stop-links { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+			.ext-link { font-size: 0.74rem; color: var(--primary-dark); font-weight: 600; text-decoration: none; background: #f0fdfa; border: 1px solid #99f6e4; padding: 3px 8px; border-radius: 6px; }
+			.tip-box { background: var(--accent-light); border-left: 4px solid var(--accent); padding: 7px 9px; border-radius: 7px; margin-top: 4px; font-size: 0.8rem; line-height: 1.4; }
+			/* Bottom iOS Footer: Total Progress + Navigation */
+			.bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 70; background: rgba(255, 255, 255, 0.98); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--border); box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.06); padding: 4px 8px calc(4px + var(--safe-bottom)); }
+			.footer-progress { max-width: 760px; margin: 0 auto 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.72rem; }
+			.progress-group { flex: 1; min-width: 0; }
+			.progress-labels { display: flex; justify-content: space-between; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+			.progress-wrap { background: #e2e8f0; height: 4px; border-radius: 999px; overflow: hidden; }
+			.progress-fill { background: var(--primary); height: 100%; width: 0%; transition: width 0.25s ease; }
+			.spend-pill { background: #f0fdfa; border: 1px solid #99f6e4; color: var(--primary-dark); padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 0.72rem; white-space: nowrap; }
+			button { cursor: pointer; border: none; border-radius: 25px; padding: 7px 10px; font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; touch-action: manipulation; }
+			.btn-nav { background: #f1f5f9; color: var(--text); border: 1px solid #cbd5e1; min-width: 74px; }
+			.btn-nav:disabled { opacity: 0.4; }
+			.btn-primary { background: var(--primary); color: #fff; }
+			.btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+			.btn-amber { background: var(--accent); color: #fff; }
+			.btn-danger { background: var(--danger-bg); color: var(--danger); }
+			/* Guide Sections */
+			.guide-card { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 8px 9px; margin-bottom: 6px; }
+			.guide-card h3 { font-size: 0.95rem; margin-bottom: 4px; color: var(--primary-dark); }
+			.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 4px; }
+			table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+			th, td { border: 1px solid var(--border); padding: 4px 5px; text-align: left; }
+			th { background: #f1f5f9; font-weight: 700; }
+			/* Modal Sheet for iPhone Backup/Restore */
+			.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 120; align-items: flex-end; justify-content: center; }
+			.modal-backdrop.open { display: flex; }
+			.modal-sheet { background: #fff; width: 100%; max-width: 600px; border-radius: 16px 16px 0 0; padding: 11px 12px calc(14px + var(--safe-bottom)); box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2); }
+			.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+			.modal-title { font-size: 1rem; font-weight: 700; }
+			.modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 10px; }
+			.modal-actions button { padding: 10px; font-size: 0.82rem; }
+			.toast { position: fixed; top: calc(12px + var(--safe-top)); left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 150; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+			.toast.show { opacity: 1; }
+		</style>
+	</head>
+	<body>
+		<div class="sticky-nav">
+			<div class="sticky-top-bar">
+				<span class="sticky-spacer" aria-hidden="true">Sync</span>
+				<div class="sticky-brand">
+					<h1>UAE Trip (9th to 15th January 2027)</h1>
+				</div>
+			</div>
+			<div class="tabs-wrap">
+				<div class="tabs" id="tabBar">
+					<button class="tab-btn" data-tab="day1" onclick="selectTab('day1')">D1</button>
+					<button class="tab-btn" data-tab="day2" onclick="selectTab('day2')">D2</button>
+					<button class="tab-btn" data-tab="day3" onclick="selectTab('day3')">D3</button>
+					<button class="tab-btn" data-tab="day4" onclick="selectTab('day4')">D4</button>
+					<button class="tab-btn" data-tab="day5" onclick="selectTab('day5')">D5</button>
+					<button class="tab-btn" data-tab="day6" onclick="selectTab('day6')">D6</button>
+					<button class="tab-btn" data-tab="day7" onclick="selectTab('day7')">D7</button>
+					<button class="util-btn" data-tab="guide" onclick="selectTab('guide')">Guide</button>
+					<button class="util-btn" onclick="openBackupModal()" aria-label="Trip Info">Sync</button>
+					<button class="util-btn" onclick="pushToGist(true); openBackupModal();" aria-label="Trip Info">New</button>
+				</div>
+			</div>
+		</div>
+		<div class="container">
+			<div id="mainContent"></div>
+		</div>
+		<div class="bottom-bar">
+			<div class="footer-progress">
+				<div class="progress-group">
+					<div class="progress-labels">
+						<span id="statProgress">0/61 Done (0%)</span>
+						<span id="statDayActual" style="color:#475569;">Tab: AED 0</span>
+					</div>
+					<div class="progress-wrap">
+						<div class="progress-fill" id="progressBar"></div>
+					</div>
+				</div>
+				<div class="spend-pill" id="statActual">Spent: AED 0</div>
+			</div>
+		</div>
+		<div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeBackupModal()">
+			<div class="modal-sheet">
+				<div class="modal-header">
+					<div class="modal-title">Trip Info and JSON Backup</div>
+					<button class="btn-outline" style="padding:4px 10px;" onclick="closeBackupModal()">Close</button>
+				</div>
+				<div class="modal-badges">
+					<span class="modal-badge">Dubai + Abu Dhabi</span>
+					<span class="modal-badge">2 Adults + 1 Senior + 1 Child</span>
+				</div>
+				<div class="modal-actions">
+					<button class="btn-primary" onclick="exportOrShareJson()">Share / Save JSON</button>
+					<button class="btn-outline" onclick="triggerImport()">Import JSON File</button>
+					<button class="btn-outline" onclick="copyJsonClipboard()">Copy JSON Text</button>
+					<button class="btn-danger" onclick="resetAll()">Reset All Data</button>
+				</div>
+				<input type="file" id="importInput" accept=".json,application/json,text/plain" style="display:none" onchange="handleImport(event)">
+			</div>
+		</div>
+		<div class="toast" id="toast">Saved</div>
+		<script>
+			const ITINERARY_DATA = [{
+				id: "day1",
+				tab: "D1",
+				title: "Day 1 — Sat, Jan 9 (Dubai Arrival & Downtown)",
+				meta: "Stay: Savoy Park Hotel, Al Mankhool • Taxis + Red Line Metro",
+				mapUrl: "https://www.google.com/maps/dir/Dubai+International+Airport/Savoy+Park+Hotel+Apartments+Dubai/Dubai+Dolphinarium/Dubai+Frame/Dubai+Mall/BurJuman+Metro+Station",
+				tip: "Buy 4 Silver Nol Cards at DXB Airport (AED 25 each = AED 19 usable credit). Drop luggage at Savoy Park Hotel before 1:00 PM since check-in is 2:00 PM (same time as Dolphinarium). Tap Nol cards at Creek Park Gate 1 (AED 5/person).",
+				stops: [{
+					id: "d1_1", time: "Morning", name: "DXB Airport Arrival & Van Taxi to Hotel", desc: "Free tourist SIM + 4 Silver Nol Cards (AED 25 each), then 7-seater family van taxi to Savoy Park Hotel Apartments.", min: 60, max: 75, links: []
+				}, {
+					id: "d1_2", time: "12:45 PM", name: "Luggage Drop at Savoy Park Hotel", desc: "Pre-booked stay in Al Mankhool, Bur Dubai. Leave bags at concierge if arriving before 2:00 PM check-in.", min: 0, max: 0, links: [{ label: "Savoy Park Hotel", url: "https://www.savoydubai.com/" }]
+				}, {
+					id: "d1_3", time: "1:15 PM", name: "Taxi to Dubai Dolphinarium", desc: "Short taxi ride to Creek Park Gate 1 (Umm Hurair 2).", min: 20, max: 25, links: []
+				}, {
+					id: "d1_4", time: "2:00 PM", name: "Dubai Dolphinarium Show + Creek Park", desc: "2:00 PM Show (3x Adult AED 99–112 + 1x Child 7y AED 49–62) + Creek Park entry via Nol Card (4x AED 5).", min: 366, max: 418, links: [{ label: "Book Dolphinarium", url: "https://www.dubaidolphinarium.ae/" }]
+				}, {
+					id: "d1_5", time: "3:15 PM", name: "Lunch near Creek Park / Oud Metha", desc: "Casual family lunch for 4 people.", min: 120, max: 170, links: []
+				}, {
+					id: "d1_6", time: "4:15 PM", name: "Taxi to Dubai Frame", desc: "Short taxi ride to Zabeel Park Gate 4.", min: 18, max: 22, links: []
+				}, {
+					id: "d1_7", time: "4:30 PM", name: "Dubai Frame & Glass Sky Bridge", desc: "Sunset views over Old & New Dubai (3x Adult AED 50 + 1x Child 7y AED 20–25).", min: 170, max: 175,
+					links: [{ label: "Book Dubai Frame", url: "https://www.dubaiframe.ae/" }]
+				}, {
+					id: "d1_8", time: "6:00 PM", name: "Taxi to Dubai Mall", desc: "Metered taxi to Downtown Dubai.", min: 25, max: 30, links: []
+				}, {
+					id: "d1_9", time: "6:30 PM", name: "Burj Khalifa, Fountain & Dubai Mall", desc: "Free promenade walk and evening Dubai Fountain shows (every 30 mins).", min: 0, max: 0, links: [{ label: "Dubai Mall Info", url: "https://thedubaimall.com/" }]
+				}, {
+					id: "d1_10", time: "8:15 PM", name: "Dinner at Dubai Mall",  desc: "Food court or casual family restaurant at Dubai Mall.", min: 150, max: 220, links: []
+				}, {
+					id: "d1_11", time: "9:30 PM", name: "Dubai Mall to BurJuman Metro", desc: "Red Line Metro (4x AED 5 on Silver Nol Card; age 7 pays full fare) + 10-min walk or short taxi.", min: 20, max: 32, links: [{ label: "RTA Dubai", url: "https://www.rta.ae/" }]
+				}, {
+					id: "d1_12", time: "10:15 PM", name: "Night Stay at Savoy Park Hotel", desc: "Complete room check-in and rest.", min: 0, max: 0, links: []
+				}]
+			}, {
+				id: "day2",
+				tab: "D2",
+				title: "Day 2 — Sun, Jan 10 (Desert Safari, Miracle Garden & Global Village)",
+				meta: "Stay: Savoy Park Hotel • Private 4x4 Safari + Metered Taxis",
+				mapUrl: "https://www.google.com/maps/dir/Savoy+Park+Hotel+Apartments+Dubai/Lahbab+Desert+Dubai/Dubai+Miracle+Garden/Global+Village+Dubai/Savoy+Park+Hotel+Apartments+Dubai",
+				tip: "Jan 10 is a Sunday (AED 30/person at Global Village; free entry starts at age 65+, so 61y senior pays AED 30). Neither Miracle Garden nor Global Village has a Metro station—use metered taxis.",
+				stops: [{
+					id: "d2_1", time: "5:30 AM",name: "Morning Desert Safari (Private 4x4)", desc: "Private Land Cruiser hotel pickup, red-dune bashing, camel ride, and sandboarding (per-vehicle rate).", min: 600, max: 750, links: []
+				}, {
+					id: "d2_2", time: "9:30 AM", name: "Return to Savoy Park Hotel", desc: "Hotel drop-off included in private safari package; rest and freshen up.", min: 0, max: 0, links: []
+				}, {
+					id: "d2_3", time: "12:15 PM", name: "Lunch near Al Mankhool / Bur Dubai", desc: "Family lunch near your hotel before afternoon sightseeing.", min: 120, max: 170, links: []
+				}, {
+					id: "d2_4", time: "1:15 PM", name: "Taxi to Dubai Miracle Garden", desc: "Metered taxi to Al Barsha South 3 (~28 km).", min: 65, max: 85, links: []
+				}, {
+					id: "d2_5", time: "2:00 PM", name: "Dubai Miracle Garden", desc: "3x Adult (AED 105 each) + 1x Child 7y (AED 84).", min: 399, max: 399, links: [{ label: "Book Miracle Garden", url: "https://www.dubaimiraclegarden.com/" }]
+				}, {
+					id: "d2_6", time: "4:15 PM", name: "Taxi to Global Village", desc: "Short taxi across Dubailand (~12 km).", min: 30, max: 40, links: []
+				}, {
+					id: "d2_7", time: "4:45 PM", name: "Global Village (Sunday Entry)", desc: "4x Any-Day tickets (AED 30/person; free entry starts at age 65+). Rides/carnival extra.", min: 120, max: 120, links: [{ label: "Book Global Village", url: "https://www.globalvillage.ae/en/buy" }]
+				}, {
+					id: "d2_8", time: "7:30 PM", name: "Dinner at Global Village", desc: "International street food and pavilion dining for 4.", min: 140, max: 210, links: []
+				}, {
+					id: "d2_9", time: "9:30 PM", name: "Return Taxi & Stay at Savoy Park", desc: "Metered taxi from Global Village back to Bur Dubai (~25 km).", min: 65, max: 85, links: []
+				}]
+			}, {
+				id: "day3",
+				tab: "D3",
+				title: "Day 3 — Mon, Jan 11 (Safari Park, Palm Monorail & Marina)",
+				meta: "Stay: Savoy Park Hotel • Taxis, Palm Monorail & Metro",
+				mapUrl: "https://www.google.com/maps/dir/Savoy+Park+Hotel+Apartments+Dubai/Dubai+Safari+Park/Palm+Gateway+Monorail+Station/Atlantis+Aquaventure+Monorail+Station/Dubai+Marina/BurJuman+Metro+Station",
+				tip: "Ask for the Family Pass (AED 99 total) at Palm Gateway Monorail Station—it covers 4 round-trip tickets. At BurJuman Metro tonight, top up each of your 4 Silver Nol Cards by AED 25–30 for tomorrow's Abu Dhabi E100 bus.",
+				stops: [{
+					id: "d3_1", time: "8:00 AM", name: "Breakfast at Hotel / Nearby", desc: "AED 0 if included in your Savoy Park room rate.", min: 0, max: 120, links: []
+				}, {
+					id: "d3_2", time: "8:30 AM", name: "Taxi to Dubai Safari Park", desc: "Metered taxi to Al Warqa 5 (~22 km).", min: 55, max: 70, links: []
+				}, {
+					id: "d3_3", time: "9:15 AM", name: "Dubai Safari Park", desc: "Standard Safari Park Pass: 4x AED 50 (ages 3+ pay standard rate; Safari Bundle is AED 117/person).", min: 200, max: 200, links: [{ label: "Book Safari Park", url: "https://dubaisafari.ae/tickets/" }]
+				}, {
+					id: "d3_4", time: "1:00 PM", name: "Lunch at Dubai Safari Park", desc: "Family lunch inside the park.", min: 120, max: 170, links: []
+				}, {
+					id: "d3_5", time: "2:00 PM", name: "Taxi to Palm Gateway Monorail", desc: "Cross-city taxi to Palm Jumeirah base (~42 km).", min: 95, max: 120, links: []
+				}, {
+					id: "d3_6", time: "3:00 PM", name: "Palm Jumeirah Monorail (Family Pass)", desc: "Gateway to Atlantis Aquaventure round-trip Family Pass for 4 persons (AED 99 total).", min: 99, max: 99, links: [{ label: "Palm Monorail Tickets", url: "https://www.palmmonorail.com/ticket-prices" }]
+				}, {
+					id: "d3_7", time: "5:00 PM", name: "Palm Gateway to Dubai Marina", desc: "Short taxi (~5 km) or Dubai Tram to Dubai Marina promenade.", min: 15, max: 22, links: []
+				}, {
+					id: "d3_8", time: "7:30 PM", name: "Dubai Marina Dhow Dinner Cruise", desc: "2-hour evening cruise with buffet dinner & show (3x Adult AED 75–120 + 1x Child 7y AED 50–80).", min: 275, max: 440, links: []
+				}, {
+					id: "d3_9", time: "10:00 PM", name: "Marina to Hotel + Top Up Nol Cards", desc: "Red Line Metro to BurJuman (4x AED 7.50) OR taxi (AED 80–100). Top up each Nol card by AED 25–30 at BurJuman!", min: 30, max: 100, links: []
+				}, {
+					id: "d3_10", time: "11:00 PM", name: "Night Stay at Savoy Park Hotel", desc: "Pack bags for tomorrow's 12:00 PM checkout and transfer to Abu Dhabi.", min: 0, max: 0, links: []
+				}]
+			}, {
+				id: "day4",
+				tab: "D4",
+				title: "Day 4 — Tue, Jan 12 (Old Dubai, Shopping & Abu Dhabi Bus)",
+				meta: "Checkout: 12 PM • Evening Stay: Relative's Home, M12 Musaffah",
+				mapUrl: "https://www.google.com/maps/dir/Savoy+Park+Hotel+Apartments+Dubai/Bur+Dubai+Abra+Station/Dubai+Gold+Souk/Al+Fahidi+Fort/Al+Ghubaiba+Bus+Station/Abu+Dhabi+Central+Bus+Station/Musaffah+M12+Abu+Dhabi",
+				tip: "Visit Creek, Abra & Souks from 8:30–10:00 AM, then enter Al Fahidi Fort at 10:00 AM opening so you make 12:00 PM checkout. Ensure each of your 4 Silver Nol Cards has at least AED 25 balance for the E100 bus.",
+				stops: [{
+					id: "d4_1", time: "8:00 AM", name: "Breakfast & Pack Bags at Hotel", desc: "Leave packed luggage with hotel bell desk before heading out.", min: 0, max: 120, links: []
+				}, {
+					id: "d4_2", time: "8:30 AM", name: "Dubai Creek Walk & Abra Ride", desc: "Taxi to Bur Dubai Abra Station (AED 15–18) + wooden Abra boat across Dubai Creek (4x AED 2 each way).", min: 23, max: 34, links: []
+				}, {
+					id: "d4_3", time: "9:00 AM", name: "Shopping in Old Dubai Souks", desc: "Dedicated AED 1,000 shopping budget for Gold, Spice & Textile Souks.", min: 1000, max: 1000, links: []
+				}, {
+					id: "d4_4", time: "10:15 AM", name: "Al Fahidi Fort Museum", desc: "Reopened heritage museum (4x AED 25; free senior entry applies only to UAE nationals 60+).", min: 100, max: 100, links: [{ label: "Dubai Culture", url: "https://dubaiculture.gov.ae/" }]
+				}, {
+					id: "d4_5", time: "11:30 AM", name: "Return to Hotel & 12:00 PM Checkout", desc: "Short taxi back to Savoy Park Hotel to collect bags and check out.", min: 12, max: 15, links: []
+				}, {
+					id: "d4_6", time: "12:15 PM", name: "Taxi to Al Ghubaiba Bus Station", desc: "Short taxi with luggage in Bur Dubai.", min: 15, max: 18, links: []
+				}, {
+					id: "d4_7", time: "1:00 PM", name: "RTA E100 Bus: Dubai to Abu Dhabi", desc: "4x AED 25 via Silver Nol Cards (~2–2.5 hrs to Abu Dhabi Central Bus Station).", min: 100, max: 100, links: [{ label: "RTA Intercity Bus", url: "https://www.rta.ae/" }]
+				}, {
+					id: "d4_8", time: "3:45 PM", name: "Abu Dhabi Bus Stn to M12 Musaffah", desc: "Metered Abu Dhabi silver taxi (~27 km). Save your relative's exact Google Maps pin!", min: 55, max: 65, links: []
+				}, {
+					id: "d4_9", time: "8:00 PM", name: "Dinner at Relative's Home (M12)", desc: "AED 0 at relative's home (or casual nearby meal).", min: 0, max: 140, links: []
+				}]
+			}, {
+				id: "day5",
+				tab: "D5",
+				title: "Day 5 — Wed, Jan 13 (Warner Bros. World & Yas Mall)",
+				meta: "Base: M12 Musaffah, Abu Dhabi • Metered Taxis",
+				mapUrl: "https://www.google.com/maps/dir/Musaffah+M12+Abu+Dhabi/Warner+Bros.+World+Abu+Dhabi/Yas+Mall+Abu+Dhabi/Musaffah+M12+Abu+Dhabi",
+				tip: "Warner Bros. World Abu Dhabi connects directly indoors to Yas Mall—no taxi needed between the park and evening shopping/dinner! Check the official site for the Family & Friends 4-Ticket Bundle.",
+				stops: [{
+					id: "d5_1", time: "8:30 AM", name: "Breakfast at Home (M12 Musaffah)", desc: "At home.", min: 0, max: 0, links: []
+				}, {
+					id: "d5_2", time: "9:15 AM", name: "Taxi from M12 Musaffah to Yas Island", desc: "Metered taxi (~30 km at AED 5 flagfall + AED 1.82/km).", min: 60, max: 70, links: []
+				}, {
+					id: "d5_3", time: "10:00 AM", name: "Warner Bros. World Abu Dhabi", desc: "Indoor theme park: 3x Adult (AED 295–345) + 1x Child 7y (AED 230–275).", min: 1115, max: 1310, links: [{ label: "Book Warner Bros. World", url: "https://www.wbworldabudhabi.com/en/tickets" }]
+				}, {
+					id: "d5_4", time: "1:30 PM", name: "Lunch at Warner Bros. / Yas Mall", desc: "Family lunch for 4.", min: 150, max: 220, links: []
+				}, {
+					id: "d5_5", time: "4:30 PM", name: "Evening Shopping at Yas Mall", desc: "Walk directly indoors from park to Yas Mall. Dedicated AED 1,000 shopping budget.", min: 1000, max: 1000, links: [{ label: "Yas Mall Guide", url: "https://www.yasmall.ae/" }]
+				}, {
+					id: "d5_6", time: "7:30 PM", name: "Dinner at Yas Mall", desc: "Casual dining or food court at Yas Mall.", min: 150, max: 220, links: []
+				}, {
+					id: "d5_7", time: "9:00 PM", name: "Taxi from Yas Island to M12 Musaffah", desc: "Metered silver taxi from Yas Mall taxi rank back to M12 Musaffah (~30 km).", min: 60, max: 75, links: []
+				}]
+			}, {
+				id: "day6",
+				tab: "D6",
+				title: "Day 6 — Thu, Jan 14 (Grand Mosque & Qasr Al Watan)",
+				meta: "Base: M12 Musaffah, Abu Dhabi • Metered Taxis",
+				mapUrl: "https://www.google.com/maps/dir/Musaffah+M12+Abu+Dhabi/Sheikh+Zayed+Grand+Mosque/Qasr+Al+Watan/Marina+Mall+Abu+Dhabi/Musaffah+M12+Abu+Dhabi",
+				tip: "Your 61-year-old senior gets FREE entry at Sheikh Zayed Grand Mosque (ages 60+ free; online time-slot booking still required for all 4). Wear loose, full-length clothing covering wrists/ankles (plus headscarf for women).",
+				stops: [{
+					id: "d6_1", time: "9:00 AM", name: "Breakfast at Home (M12 Musaffah)", desc: "At your relative's home.", min: 0, max: 0, links: []
+				}, {
+					id: "d6_2", time: "9:45 AM", name: "Taxi to Sheikh Zayed Grand Mosque", desc: "Short metered taxi ride (~14 km).", min: 30, max: 38, links: []
+				}, {
+					id: "d6_3", time: "10:15 AM", name: "Sheikh Zayed Grand Mosque Visit", desc: "3x Tourist Pass (AED 10 each) + 1x Senior 61y (FREE for ages 60+). Pre-book time slot online.", min: 30, max: 30, links: [{ label: "Book Mosque Pass", url: "https://www.szgmc.gov.ae/" }]
+				}, {
+					id: "d6_4", time: "12:30 PM", name: "Lunch at Souq Al Jami", desc: "Underground dining mall right beneath the Grand Mosque visitor center.", min: 140, max: 210, links: []
+				}, {
+					id: "d6_5", time: "2:30 PM", name: "Taxi to Qasr Al Watan", desc: "Metered taxi across Abu Dhabi to Ras Al Akhdar (~22 km).", min: 45, max: 55, links: []
+				}, {
+					id: "d6_6", time: "3:15 PM", name: "Qasr Al Watan + Light Show", desc: "3x Adult (AED 65) + 1x Child 7y (AED 30). Stay for evening Palace in Motion light show (included).", min: 225, max: 225, links: [{ label: "Book Qasr Al Watan", url: "https://www.qasralwatan.ae/en/booking" }]
+				}, {
+					id: "d6_7", time: "7:30 PM", name: "Dinner near Marina Mall & Taxi Home", desc: "Dinner near Marina Mall (AED 150–220) + metered taxi back to M12 Musaffah (~25 km, AED 50–65).", min: 200, max: 285, links: []
+				}]
+			}, {
+				id: "day7",
+				tab: "D7",
+				title: "Day 7 — Fri, Jan 15 (Saadiyat, Corniche & 8 PM Departure)",
+				meta: "Flight: 12:00 AM Midnight (AUH) • Leave M12: 8:00 PM Sharp",
+				mapUrl: "https://www.google.com/maps/dir/Musaffah+M12+Abu+Dhabi/Mamsha+Al+Saadiyat/teamLab+Phenomena+Abu+Dhabi/Observation+Deck+at+300+Abu+Dhabi/Musaffah+M12+Abu+Dhabi/Zayed+International+Airport",
+				tip: "Jan 15 is a Friday—Kai Beach often restricts Fridays to Ladies-Only, so use Soul Beach / Mamsha Al Saadiyat. Pack dry smart-casual clothes in your day bag: teamLab has ankle-deep water exhibits (free lockers), and Observation Deck at 300 requires smart-casual attire.",
+				stops: [{
+					id: "d7_1", time: "8:30 AM", name: "Breakfast & Pack Suitcases at Home", desc: "Pack all luggage at M12 Musaffah so you only need a quick freshen-up at 7:00 PM.", min: 0, max: 0, links: []
+				}, {
+					id: "d7_2", time: "9:15 AM", name: "Taxi to Saadiyat Island", desc: "Metered Abu Dhabi taxi (~32 km).", min: 65, max: 75, links: []
+				}, {
+					id: "d7_3", time: "10:00 AM", name: "Soul Beach / Mamsha Al Saadiyat", desc: "Open to all on Fridays (Kai Beach next door is often Ladies-Only on Fridays). Beach passes for 4.", min: 300, max: 600, links: [{ label: "Soul Beach Info", url: "https://visitabudhabi.ae/en/where-to-go/beaches/soul-beach" }]
+				}, {
+					id: "d7_4", time: "12:30 PM", name: "Lunch at Mamsha Al Saadiyat", desc: "Waterfront family lunch on Saadiyat Island.", min: 150, max: 220, links: []
+				}, {
+					id: "d7_5", time: "2:00 PM", name: "teamLab Phenomena Abu Dhabi", desc: "Saadiyat Cultural District: 3x Adult (AED 155–165) + 1x Child 7y (AED 55–60). Free lockers on-site.", min: 520, max: 555, links: [{ label: "Book teamLab", url: "https://www.teamlababudhabi.com/en/tickets" }]
+				}, {
+					id: "d7_6", time: "4:15 PM", name: "Taxi to Corniche (Etihad Towers)", desc: "Metered taxi to Conrad Abu Dhabi Etihad Towers (~16 km).", min: 35, max: 42, links: []
+				}, {
+					id: "d7_7",
+					time: "4:45 PM", name: "Observation Deck at 300 (Level 74)", desc: "3x Adult (AED 95 each, includes AED 150 total F&B credit for snacks/coffee) + 1x Child 7y (AED 25).", min: 310, max: 310, links: []
+				}, {
+					id: "d7_8", time: "6:15 PM", name: "Taxi from Corniche Back to M12", desc: "Leave Corniche by 6:15 PM (~25 km) to arrive home by 7:00 PM, collect bags & freshen up.", min: 50, max: 62, links: []
+				}, {
+					id: "d7_9", time: "8:00 PM", name: "8:00 PM Van Taxi to AUH Airport", desc: "7-seater van taxi from M12 Musaffah to Zayed Intl Airport Terminal A (~26 km, ~30 mins) for 12:00 AM flight.", min: 65, max: 85, links: [{ label: "AUH Airport Info", url: "https://www.zayedinternationalairport.ae/" }]
+				}]
+			}, {
+				id: "guide", tab: "Guide", title: "Tourist Handbook: Nol Card Math, Apps & Audit", meta: "Self-guided essentials across Dubai and Abu Dhabi", isGuide: true
+			}];
+			let state = { activeTab: "day1", completed: {}, actuals: {}, lastUpdated: null };
+			const STORAGE_KEY = "uae_7day_itinerary";
+			const GIST_ID = "c8f3141b2e5ddeab57b2ada99713371c"; // <-- Paste your Gist ID here
+			const GIST_FILENAME = "uae_itinerary_progress.json";
+			const GH_TOKEN = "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";
+			function showToast(msg) {
+				const t = document.getElementById("toast");
+				t.textContent = msg;
+				t.classList.add("show");
+				clearTimeout(window._toastTimer);
+				window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+			}
+			// Push current JSON directly to GitHub Gist
+			async function pushToGist(showSuccess = true) {
+				if (!GH_TOKEN || GH_TOKEN.includes("PASTE_YOUR") || !GIST_ID || GIST_ID.includes("PASTE_YOUR")) { showToast("Error: Missing Gist ID or Token"); return; }
+				try {
+					const res = await fetch(`https://github.com{GIST_ID}`, {
+						method: "PATCH",
+						headers: { "Authorization": `Bearer ${GH_TOKEN}`, "Accept": "application/vnd.github+json","Content-Type": "application/json" },
+						body: JSON.stringify({files: { [GIST_FILENAME]: { content: getPayloadString() } } })
+					});
+					if (!res.ok) {
+						const errData = await res.json().catch(() => ({}));
+						alert(`GitHub Push Failed (${res.status}): ${errData.message || "Check Token/Gist ID"}`);
+						return;
+					}
+					if (showSuccess) showToast("Pushed to GitHub Gist!");
+				} catch (err) { alert("Network error pushing to Gist: " + err.message);}
+			}
+			// Pull latest JSON from GitHub Gist
+			async function syncFromGist(silent = false) {
+				if (!GH_TOKEN || GH_TOKEN.includes("PASTE_YOUR") || !GIST_ID || GIST_ID.includes("PASTE_YOUR")) return;
+				if (!silent) showToast("Checking GitHub Gist...");
+				try {
+					const res = await fetch(`https://github.com{GIST_ID}`, { headers: { "Authorization": `Bearer ${GH_TOKEN}`, "Accept": "application/vnd.github+json" }, cache: "no-store" });
+					if (!res.ok) {
+						const errData = await res.json().catch(() => ({}));
+						if (!silent) alert(`GitHub Pull Failed (${res.status}): ${errData.message || "Check Token/Gist ID"}`);
+						return;
+					}
+					const gist = await res.json();
+					const fileObj = gist.files[GIST_FILENAME];
+					if (!fileObj) {
+						alert(`Filename mismatch! Gist has: [${Object.keys(gist.files).join(", ")}], but code expects: [${GIST_FILENAME}]`);
+						return;
+					}
+					const rawContent = fileObj.content;
+					if (!rawContent || rawContent.trim() === "{}") { if (!silent) showToast("Gist is currently empty {}"); return; }
+					const data = JSON.parse(rawContent);
+					const localTime = state.lastUpdated ? new Date(state.lastUpdated).getTime() : 0;
+					const cloudTime = data.lastUpdated ? new Date(data.lastUpdated).getTime() : 0;
+					if (cloudTime > localTime || !silent) {
+						state.completed = data.completed || {};
+						state.actuals = data.actuals || {};
+						if (data.activeTab) state.activeTab = data.activeTab;
+						state.lastUpdated = data.lastUpdated || new Date().toISOString();
+						localStorage.setItem(STORAGE_KEY, getPayloadString());
+						if (typeof render === "function") render();
+						showToast("Loaded from GitHub Gist!");
+					}
+				} catch (err) {
+					if (!silent) alert("Sync Error: " + err.message);
+				}
+			}
+			// Replace scheduleGistPush with an immediate push
+			function scheduleGistPush() {
+				pushToGist(true);
+			}
+			function loadFromLocalStorage() {
+				try {
+					const raw = localStorage.getItem(STORAGE_KEY);
+					if (raw) {
+						const parsed = JSON.parse(raw);
+						state.completed = parsed.completed || {};
+						state.actuals = parsed.actuals || {};
+						state.activeTab = parsed.activeTab || "day1";
+						state.lastUpdated = parsed.lastUpdated || null;
+					}
+				} catch (e) {}
+				setTimeout(() => syncFromGist(true), 300);
+			}
+			function getPayloadString() {
+				return JSON.stringify({ trip: "UAE Trip", travelers: "2 Adults (35y), 1 Senior (61y), 1 Child (7y)", lastUpdated: state.lastUpdated || new Date().toISOString(), activeTab: state.activeTab, completed: state.completed, actuals: state.actuals }, null, 2);
+			}
+			function saveState(notifyMsg) {
+				state.lastUpdated = new Date().toISOString();
+				try { localStorage.setItem(STORAGE_KEY, getPayloadString()); } catch (e) {}
+				if (notifyMsg) showToast(notifyMsg);
+				scheduleGistPush();
+			}
+			/* iOS-compatible Share Sheet / Files Download (Kept as manual offline backup) */
+			async function exportOrShareJson() {
+				const payload = getPayloadString();
+				const fileName = "uae_itinerary_progress.json";
+				const blob = new Blob([payload], { type: "application/json" });
+				if (navigator.canShare && navigator.share) {
+					try {
+						const file = new File([blob], fileName, { type: "application/json" });
+						if (navigator.canShare({ files: [file]})) { await navigator.share({ files: [file], title: "UAE Itinerary Progress" }); showToast("Shared / Saved JSON"); return; }
+					} catch (err) { if (err.name === "AbortError") return; }
+				}
+				const url = URL.createObjectURL(blob);
+				const a = document.createElement("a");
+				a.href = url;
+				a.download = fileName;
+				document.body.appendChild(a);
+				a.click();
+				document.body.removeChild(a);
+				URL.revokeObjectURL(url);
+				showToast("Downloaded " + fileName);
+			}
+			async function copyJsonClipboard() {
+				try { await navigator.clipboard.writeText(getPayloadString()); showToast("JSON copied to clipboard"); } catch (e) { alert("Could not copy automatically."); }
+			}
+			function triggerImport() {
+				document.getElementById("importInput").click();
+			}
+			function handleImport(event) {
+				const file = event.target.files[0];
+				if (!file) return;
+				const reader = new FileReader();
+				reader.onload = function(e) {
+					try {
+						const data = JSON.parse(e.target.result);
+						state.completed = data.completed || {};
+						state.actuals = data.actuals || {};
+						if (data.activeTab) state.activeTab = data.activeTab;
+						saveState("Loaded " + file.name);
+						closeBackupModal();
+						render();
+					} catch (err) { alert("Invalid JSON file: " + err.message); }
+				};
+				reader.readAsText(file);
+				event.target.value = "";
+			}
+			function resetAll() {
+				if (!confirm("Reset all checkmarks and actual AED expenses to zero?")) return;
+				state.completed = {};
+				state.actuals = {};
+				saveState("Progress reset");
+				closeBackupModal();
+				render();
+			}
+			function openBackupModal() { document.getElementById("backupModal").classList.add("open"); }
+			function closeBackupModal() { document.getElementById("backupModal").classList.remove("open"); }
+			function toggleStop(stopId) {
+				state.completed[stopId] = !state.completed[stopId];
+				if (!state.completed[stopId]) delete state.completed[stopId];
+				renderTabs();
+				updateStats();
+				renderMain();
+				saveState(state.completed[stopId] ? "Checked off" : "Unchecked");
+			}
+
+			function updateActual(stopId, val) {
+				const num = parseFloat(val);
+				if (!isNaN(num) && num >= 0) {
+					state.actuals[stopId] = num;
+				} else {
+					delete state.actuals[stopId];
+				}
+				updateStats();
+				const dayObj = ITINERARY_DATA.find(d => d.id === state.activeTab);
+				if (dayObj && dayObj.stops) {
+					let dayAct = 0;
+					dayObj.stops.forEach(s => {
+						dayAct += Number(state.actuals[s.id] || 0);
+					});
+					const el = document.getElementById("dayActualInline");
+					if (el) el.textContent = `AED ${dayAct.toLocaleString()}`;
+				}
+				saveState("Saved AED " + (isNaN(num) ? 0 : num));
+			}
+			function selectTab(tabId) {
+				state.activeTab = tabId;
+				saveState();
+				render();
+				window.scrollTo({
+					top: 0,
+					behavior: "smooth"
+				});
+				setTimeout(() => {
+					const activeBtn = document.querySelector(".tab-btn.active");
+					if (activeBtn) activeBtn.scrollIntoView({
+						behavior: "smooth",
+						inline: "center",
+						block: "nearest"
+					});
+				}, 40);
+			}
+			function stepTab(delta) {
+				const idx = ITINERARY_DATA.findIndex(d => d.id === state.activeTab);
+				const nextIdx = idx + delta;
+				if (nextIdx >= 0 && nextIdx < ITINERARY_DATA.length) { selectTab(ITINERARY_DATA[nextIdx].id); }
+			}
+			function updateStats() {
+				let totalStops = 0, doneStops = 0, grandActual = 0, tabActual = 0;
+				ITINERARY_DATA.forEach(day => {
+					if (!day.stops) return;
+					day.stops.forEach(s => {
+						totalStops++;
+						if (state.completed[s.id]) doneStops++;
+						const amt = Number(state.actuals[s.id] || 0);
+						grandActual += amt;
+						if (day.id === state.activeTab) tabActual += amt;
+					});
+				});
+				const pct = totalStops ? Math.round((doneStops / totalStops) * 100) : 0;
+				document.getElementById("statProgress").textContent = `${doneStops}/${totalStops} Done (${pct}%)`;
+				document.getElementById("progressBar").style.width = pct + "%";
+				document.getElementById("statActual").textContent = `Spent: AED ${grandActual.toLocaleString()}`;
+				document.getElementById("statDayActual").textContent = `Tab: AED ${tabActual.toLocaleString()}`;
+			}
+			function renderTabs() {
+				document.querySelectorAll("#tabBar [data-tab]").forEach(btn => {
+					const tid = btn.getAttribute("data-tab");
+					const dayObj = ITINERARY_DATA.find(d => d.id === tid);
+					let allDone = false;
+					if (dayObj && dayObj.stops) {
+						const done = dayObj.stops.filter(s => state.completed[s.id]).length;
+						allDone = done === dayObj.stops.length;
+					}
+					btn.classList.toggle("active", tid === state.activeTab);
+					btn.classList.toggle("done-day", allDone);
+				});
+			}
+			function renderMain() {
+				const container = document.getElementById("mainContent");
+				const current = ITINERARY_DATA.find(d => d.id === state.activeTab) || ITINERARY_DATA[0];
+				if (current.isGuide) {
+					container.innerHTML = `<div class="day-banner"><div class="day-title">${current.title}</div><div class="day-meta">${current.meta}</div></div><div class="guide-card"><h3>1. Silver Nol Card Math (Days 1–4)</h3><p style="font-size:0.78rem;">Buy <strong>4 Silver Nol Cards</strong> at DXB Airport (1 per person, including 7y child—only under 5 is free). Each costs <strong>AED 25</strong> (AED 6 card fee + <strong>AED 19.00 usable credit</strong>).</p><div class="table-scroll"><table><thead><tr><th>Day</th><th>Activity / Ride</th><th>Fare</th><th>Left / Card</th></tr></thead><tbody><tr><td>Day 1 (DXB)</td><td>Buy Silver Nol Card (AED 25 paid)</td><td>—</td><td><strong>AED 19.00</strong></td></tr><tr><td>Day 1</td><td>Creek Park Gate 1 Entry</td><td>AED 5.00</td><td>AED 14.00</td></tr><tr><td>Day 1</td><td>Dubai Mall → BurJuman Metro</td><td>AED 5.00</td><td>AED 9.00</td></tr><tr><td>Day 3</td><td>Dubai Marina → BurJuman Metro</td><td>AED 7.50</td><td>AED 1.50</td></tr><tr><td>Day 3</td><td>Top Up at BurJuman Metro</td><td>AED 25–30</td><td>AED 26.50–31.50</td></tr><tr><td>Day 4</td><td>Al Ghubaiba → Abu Dhabi E100 Bus</td><td>AED 25.00</td><td>AED 1.50–6.50</td></tr></tbody></table></div><p style="font-size:0.76rem;color:#0f766e;margin-top: 4px;"><strong>Abu Dhabi (Days 4–7):</strong> No bus card needed—taxis take Visa/Mastercard contactless &amp; AED cash.</p></div><div class="guide-card"><h3>2. Essential Mobile Apps</h3><div class="table-scroll"><table><thead><tr><th>App</th><th>Where &amp; Why</th></tr></thead><tbody><tr><td><strong>S'hail (RTA)</strong></td><td><strong>Dubai (Days 1–4):</strong> Metro &amp; E100 bus times + Nol balance check.</td></tr><tr><td><strong>Careem</strong></td><td><strong>Dubai (Days 1–4):</strong> Book <em>Hala Taxi</em> for metered Dubai taxis.</td></tr><tr><td><strong>AD Taxi / Yango</strong></td><td><strong>Abu Dhabi (Days 4–7):</strong> Hail metered silver taxis to M12 Musaffah.</td></tr><tr><td><strong>Google Maps</strong></td><td><strong>M12 Musaffah:</strong> Save relative's exact pin to show taxi drivers.</td></tr><tr><td><strong>WhatsApp</strong></td><td><strong>Day 2 Safari:</strong> Driver shares pickup pin (voice/video calls blocked in UAE).</td></tr></tbody></table></div></div><div class="guide-card"><h3>3. Pre-Trip Diligence Checklist</h3><ul style="padding-left:16px;font-size:0.79rem;color:#334155;display:flex;flex-direction:column;gap:6px;"><li><strong>Passport Photos on Phone:</strong> Needed for 61y senior FREE entry at Grand Mosque &amp; 7y child tickets.</li><li><strong>Pre-Book Online Slots:</strong> Reserve timed entry for <em>Sheikh Zayed Grand Mosque</em> (Day 6) &amp; <em>teamLab Phenomena</em> (Day 7).</li><li><strong>Day 1 Luggage Drop:</strong> Drop bags at Savoy Park before 1:00 PM (check-in is 2:00 PM, same as Dolphinarium).</li><li><strong>Day 7 Friday Beach &amp; Clothes:</strong> Use <em>Soul Beach / Mamsha</em> (Kai Beach is often Ladies-Only Fridays). Pack smart-casual clothes for Observation Deck at 300 after teamLab water exhibits.</li><li><strong>Day 7 Airport Buffer:</strong> Leave Observation Deck at 6:15 PM → M12 Musaffah at 7:00 PM → depart 8:00 PM sharp for AUH Terminal A (12:00 AM flight).</li></ul></div>`;
+					return;
+				}
+				let dayMin = 0, dayMax = 0, dayAct = 0;
+				current.stops.forEach(s => { dayMin += s.min; dayMax += s.max; dayAct += Number(state.actuals[s.id] || 0);});
+				const estRange = dayMin === dayMax ? `AED ${dayMin.toLocaleString()}` : `AED ${dayMin.toLocaleString()}–${dayMax.toLocaleString()}`;
+				const stopsHtml = current.stops.map(s => {
+					const isDone = !!state.completed[s.id];
+					const estText = s.min === s.max ? `AED ${s.min.toLocaleString()}` : `AED ${s.min.toLocaleString()}–${s.max.toLocaleString()}`;
+					const linksHtml = s.links && s.links.length ? `<div class="stop-links">${s.links.map(l => `<a class="ext-link" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join("")}</div>` : "";
+					const actualVal = state.actuals[s.id] !== undefined ? state.actuals[s.id] : "";
+					return `<div class="stop-card ${isDone ? "completed" : ""}"><div class="chk-wrap"><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleStop('${s.id}')" aria-label="Mark ${s.name} complete"></div><div><div class="stop-top"><span class="stop-time">${s.time}</span><span class="stop-name">${s.name}</span></div><div class="stop-desc">${s.desc}</div>${linksHtml}<div class="stop-footer"><div class="est-pill"><span>Est (4):</span> ${estText}</div><div class="actual-row"><label for="act_${s.id}">Actual AED:</label><input id="act_${s.id}" class="actual-input" type="number" inputmode="decimal" min="0" step="1" placeholder="0" value="${actualVal}" onchange="updateActual('${s.id}', this.value)"></div></div></div></div>`;}).join("");
+				container.innerHTML = `<div class="day-banner"><div class="day-title">${current.title}</div><div class="day-meta">${current.meta}</div><div class="day-actions"><div class="day-budget-line">Est: ${estRange} • Actual: <span id="dayActualInline">AED ${dayAct.toLocaleString()}</span></div><a class="map-link" href="${current.mapUrl}" target="_blank" rel="noopener">Day Route Map ↗</a></div></div><div class="stop-list">${stopsHtml}</div>${current.tip ? `<div class="tip-box"><strong>Note:</strong> ${current.tip}</div>` : ""}`;
+			}
+			function render() { renderTabs(); renderMain(); updateStats(); }
+			loadFromLocalStorage();
+			render();
+		</script>
+	</body>
+</html>
